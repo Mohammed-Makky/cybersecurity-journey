@@ -4,7 +4,7 @@ I am Mohammed Musa Elfadil. A Sudanese BOIT student first year. Here I am trying
 
 ## Progress 
 - [x] Created GitHub account and repository
-- [ ] Project 1: Build the lab (Kali + Ubuntu Server)
+- [x] Project 1: Build the lab (Kali + Ubuntu Server)
 - [ ] Project 2: Read the wire (Wireshark)
 - [ ] Project 3: Python security tools
 So fare, I will explain everything that happened step by step so, keep up with me:
