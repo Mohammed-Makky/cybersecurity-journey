@@ -1,8 +1,8 @@
 # cybersecurity-journey
 I am Mohammed Musa Elfadil. A Sudanese BOIT student first year. Here I am trying to push myself as hard as I can from the comfort zone to start my cybersecurity journey. 
-The first thing i did is creating an account in GitHub to track my progress 
+ The first thing i did is creating an account in GitHub to track my progress 
 
-##progress 
+## Progress 
 - [x] Created GitHub account and repository
 - [ ] Project 1: Build the lab (Kali + Ubuntu Server)
 - [ ] Project 2: Read the wire (Wireshark)
@@ -13,7 +13,7 @@ So fare, I will explain everything that happened step by step so, keep up with m
 I pooted Kali and ran three basic commands:
 - (whoami) to shows which user I am.
 - (ip a) to show network cards and IP addresses, which is VirtualBox's default address in NAT mode.
-- (Ping -c 4 google.com) to check my internet connection.
+- (ping -c 4 google.com) to check my internet connection.
 
 2. The first problem that I faced: the disk filled up during the upgrade
 I started a full system update with (sudo apt update && sudo apt full-upgrade -y). A "Low Disk Space" pop-up appeared saying only 691.8 MB was left.
@@ -71,7 +71,7 @@ After about 45 minutes the VM window went black and did not react to keys. Virtu
 - I shut it down with VirtualBox's Machine>Stop>ACPI Shutdown (a polite "please shut down" signal) and started it again. Kali reached the desktop.
 - I ran (sudo dpkg --configure -a) to finish half-configured packages. It stalled and printed (Reload daemon failed: Connection timed out), then (Transport endpoint is not connected). That meant systemd (the service manager) had stopped answering, probably because it was being upgraded in the middle of the run.
 - I restarted the VM again and re-ran (dpkg --configure -a). The screen bounced back to the login screen (the desktop packages restart it when they are set up), but the terminal kept going.
-- One package, (kali-desktop-gnome), failed because (gst-video-thumbnailer) had never been installed. I fixed that with (sudo --fix-broken install), which installed 3 small packages and removed nothing. Then (sudo apt full-upgrade) finished the remaining packages.
+- One package, (kali-desktop-gnome), failed because (gst-video-thumbnailer) had never been installed. I fixed that with (sudo apt --fix-broken install), which installed 3 small packages and removed nothing. Then (sudo apt full-upgrade) finished the remaining packages.
 - Final check: (sudo dpkg --audit) printed nothing, then I rebooted into the new kernel.
 Lesson: apt and dpkg can resume after interruptions. Fix with (dpkg --configure -a), then (apt --fix-broken install), then (apt full-upgrade). 
 
@@ -117,11 +117,76 @@ What I learned:
 4. Troubleshoot one thing at a time, and write down the exact error text.
 5. Typos are normal. Compare what I typed with what I was given, character by character.
 
-##Progress
+## Progress
 - [x] Create GitHub account and repository.
 - [x] Kali VM running and fully upgraded
 - [x] Virtual disk resized to 60 GB, swap rebuilt
 - [x] Take snapshot "Kali-upgraded-clean"
-- [] Create Ubuntu Server VM (the target)
-- [] Ping test between Kali and Ubuntu over host-only network
-- [] Add a network diagram and the lab IP addresses to this repo 
+- [x] Create Ubuntu Server VM (the target)
+- [x] Ping test between Kali and Ubuntu over host-only network
+- [x] Add a network diagram and the lab IP addresses to this repo 
+
+
+## Project 1: Building the Lab (Kali attacker + Ubuntu Server target)
+
+Date: 2026-12-16
+
+### Goal
+Build an isolated virtual lab with two machines that can talk to each other, so I can practise legally and safely.
+
+### The machines
+
+| | KaliMmad (attacker) | UbuntuTarget (target) |
+| --- | --- | --- |
+| OS | Kali Linux (kernel 7.2.15+kali-amd64) | Ubuntu Server 26.04.1 LTS (kernel 7.0.0-48-generic) |
+| Interface | Desktop | Text only (no desktop) |
+| Disk | 60 GB | 20 GB |
+| NAT card (internet) | eth0, 10.0.2.15 | enp0s3, 10.0.2.15 |
+| Host-only card (lab) | eth1, 192.168.56.101 | enp0s8, 192.168.56.102 |
+| Extras | | OpenSSH server installed |
+
+Host: HP laptop, 16 GB RAM, Windows, VirtualBox.
+
+### Network diagram
+
+```
+            Windows host (VirtualBox)
+                      |
+   +------------------+------------------+
+   |                                     |
+KaliMmad                           UbuntuTarget
+eth0  10.0.2.15    (NAT, internet)  enp0s3 10.0.2.15    (NAT, internet)
+eth1  192.168.56.101 --------------- enp0s8 192.168.56.102
+        host-only lab network 192.168.56.0/24
+```
+
+Both VMs use the same NAT address (10.0.2.15) because VirtualBox gives each VM its own private NAT network.
+
+### What I did
+1. Built and fully upgraded Kali, grew its disk from 25 GB to 60 GB and rebuilt swap as a 2 GB swap file.
+2. Downloaded the Ubuntu Server 26.04.1 LTS ISO and created the UbuntuTarget VM (20 GB disk, Adapter 1 NAT, Adapter 2 host-only).
+3. Installed Ubuntu Server manually, one installer screen at a time (DHCP on both cards, entire disk, OpenSSH server ticked, no extra snaps).
+4. Removed the ISO and rebooted from the virtual disk.
+5. Checked the addresses with `ip a` on both machines.
+6. Tested the link with `ping -c 4`, in both directions.
+7. Took the snapshot `ubuntu-installed-clean` on UbuntuTarget.
+
+### Result
+Both pings got 4 of 4 replies with 0% packet loss, in under 4 ms:
+- Kali to Ubuntu: `ping -c 4 192.168.56.102`
+- Ubuntu to Kali: `ping -c 4 192.168.56.101`
+
+### Snapshots
+- Kali: after-disk-resize, before-upgrade, kali-upgraded-clean
+- Ubuntu: ubuntu-installed-clean
+
+### Why Ubuntu Server 26.04.1 LTS
+LTS releases get five years of updates, and 26.10 would get them only until July 2027.
+
+### What I learned
+What an ISO is: An ISO is a single file that holds an exact copy of an installation disc. It contains the installer and everything needed to put an operating system on a computer.
+Why the target has no desktop: Ubuntu Server is only a text terminal on purpose, it fits these roles in my lab:
+- Kali is the attacker machine. So I will sit at it and run tools, so a desktop helps.
+- Ubuntu Server is the target. Real servers usually have no desktop, so it uses less RAM and CPU.
+Moreover, fewer installed programs means less to attack or maintain. I will mostly reach it from Kali.
+I run a ping test in Kali and Ubuntu and in both I got a good connection result. Both directions work, so the lab is complete. Kali reached Ubuntu, all 4 pings were sent and all 4 got replies, with 0% packet loss. Ubuntu got 4 replies from Kali, with 0% packet loss.
