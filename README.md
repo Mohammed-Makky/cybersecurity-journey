@@ -190,3 +190,58 @@ Why the target has no desktop: Ubuntu Server is only a text terminal on purpose,
 - Ubuntu Server is the target. Real servers usually have no desktop, so it uses less RAM and CPU.
 Moreover, fewer installed programs means less to attack or maintain. I will mostly reach it from Kali.
 I run a ping test in Kali and Ubuntu and in both I got a good connection result. Both directions work, so the lab is complete. Kali reached Ubuntu, all 4 pings were sent and all 4 got replies, with 0% packet loss. Ubuntu got 4 replies from Kali, with 0% packet loss.
+
+## Project 2: Read the wire (Wireshark)
+
+Date: 2026-12-22
+
+### Goal
+Capture my own network traffic in Wireshark and read it packet by packet: a ping (ICMP), a TCP handshake, and a DNS lookup. HTTP vs HTTPS comes next.
+
+### Setup
+- Tool: Wireshark 4.6.9 on KaliMmad.
+- `eth1` (host-only, 192.168.56.101) carries the lab traffic between Kali and Ubuntu.
+- `eth0` (NAT, 10.0.2.15) carries the traffic that goes out to the internet.
+- A display filter hides everything except the packets I want to read.
+
+### Capture 1: ping (ICMP)
+Capture on `eth1` while running `ping -c 4 192.168.56.102`. Display filter: `icmp`.
+
+![ICMP ping capture in Wireshark](images/ping-icmp.png)
+
+What I saw:
+- 19 packets were captured and 8 matched the filter: 4 echo requests and 4 echo replies.
+- Requests went from 192.168.56.101 (Kali) to 192.168.56.102 (Ubuntu), and the replies came back. The `seq` numbers 1 to 4 pair each request with its reply.
+- The first reply arrived about 3 ms after its request.
+- The IP header shows version 4, header length 20 bytes, TTL 64 and protocol ICMP (1). In the raw bytes, `45` is the version and the header length.
+- ICMP has no connection and no ports. It just sends a message and waits for a reply.
+
+### Capture 2: the TCP handshake (SSH)
+Capture on `eth1` while running `ssh ubuntummad@192.168.56.102`. Display filter: `tcp.port == 22`. The handshake is the first three packets.
+
+![TCP three-way handshake in Wireshark](images/tcp-handshake.png)
+
+What I saw:
+
+| Packet | Direction | Flags | Raw sequence number | Raw acknowledgment number |
+| --- | --- | --- | --- | --- |
+| 22 | Kali to Ubuntu | SYN (0x002) | 2668749213 | 0 |
+| 23 | Ubuntu to Kali | SYN, ACK (0x012) | 4104030736 | 2668749214 |
+| 24 | Kali to Ubuntu | ACK (0x010) | 2668749214 | 4104030737 |
+
+- Kali used a random source port (53582) to reach port 22, where the SSH server listens.
+- Each acknowledgment number is the other side's sequence number plus 1.
+- The three packets took about 1.6 ms in total, because both machines are on my laptop.
+- After the handshake come the SSH version exchange, `Key Exchange Init` and `New Keys`. From then on every packet shows as `Encrypted packet`.
+
+### Capture 3: a DNS lookup
+Capture on `eth0` while running `nslookup example.com`. Display filter: `dns`.
+
+![DNS query and response in Wireshark](images/dns-lookup.png)
+
+What I saw:
+- Four DNS packets: an `A` query (IPv4) with its response, and an `AAAA` query (IPv6) with its response.
+- Kali (10.0.2.15) asked the DNS server 10.255.28.220 on port 53 over UDP, with no handshake.
+- The response has the same transaction ID as the query (`0xb836`). Wireshark links them with `Request In: 149`.
+- The A answer holds two addresses, 172.66.147.243 and 104.20.23.154. In the raw bytes they appear as `ac 42 93 f3` and `68 14 17 9a`.
+- The lookup took about 50 ms, much longer than the 1 to 3 ms pings inside the lab.
