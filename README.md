@@ -245,3 +245,28 @@ What I saw:
 - The response has the same transaction ID as the query (`0xb836`). Wireshark links them with `Request In: 149`.
 - The A answer holds two addresses, 172.66.147.243 and 104.20.23.154. In the raw bytes they appear as `ac 42 93 f3` and `68 14 17 9a`.
 - The lookup took about 50 ms, much longer than the 1 to 3 ms pings inside the lab.
+
+### Capture 4: HTTP vs HTTPS
+Capture on `eth0` while running `curl http://neverssl.com` and then `curl https://example.com`.
+
+**HTTP (port 80).** Display filter: `http`, then right-click a packet > Follow > TCP Stream.
+
+![HTTP request and response as plain text](images/http-stream.png)
+
+What I saw:
+- The whole conversation is readable text: `GET / HTTP/1.1`, `Host: neverssl.com`, `User-Agent: curl/8.22.0`.
+- The server answered `HTTP/1.1 200 OK` (Server: nginx, Content-Length: 6365) and then sent the HTML page, also in plain text.
+- Anyone on the network path could read this, because nothing is encrypted.
+
+**HTTPS (port 443).** Display filter: `tls`.
+
+![TLS Client Hello with the server name visible](images/https-client-hello.png)
+
+- The first packet, `Client Hello (SNI=example.com)`, is still readable. It shows which site I am visiting and offers 90 cipher suites.
+
+![TLS Application Data rows, encrypted](images/https-encrypted.png)
+
+- After the Server Hello and Change Cipher Spec, every packet is just `Application Data`. The request and the page are encrypted, and Follow > TCP Stream shows nothing readable.
+- Two TLSv1.2 rows in the capture came from another program on Kali and are not part of this test.
+
+**Takeaway:** HTTP shows the full content. HTTPS hides the content but still shows the website name and the IP addresses.
