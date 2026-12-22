@@ -270,3 +270,10 @@ What I saw:
 - Two TLSv1.2 rows in the capture came from another program on Kali and are not part of this test.
 
 **Takeaway:** HTTP shows the full content. HTTPS hides the content but still shows the website name and the IP addresses.
+
+### What I learned (Project 2)
+- **Ping:** `ping` sends a small "are you there?" message (an ICMP echo request) to another machine, and the machine answers with an echo reply. In Wireshark I saw 4 requests and 4 replies between Kali and Ubuntu. The replies came back in about 3 ms, so the lab network is fast and the target is alive.
+- **TCP handshake:** Before two computers exchange data over TCP, they agree to talk in 3 steps. Kali sends `SYN` ("can we talk?"), Ubuntu answers `SYN-ACK` ("yes, I'm ready"), and Kali sends `ACK` ("great, let's go"). The sequence and acknowledgement numbers go up by 1 at each step, which is how both sides keep track of the data. This makes sure both sides are ready and nothing gets lost.
+- **DNS:** Computers talk with IP addresses, but people use names. A DNS lookup is a question to a DNS server, "what is the IP address of example.com?", and the server replies with the address. It uses UDP on port 53, with no handshake, and it is quick and small.
+- **HTTP vs HTTPS:** HTTP sends everything as plain text, so anyone watching the network can read the request and the page, as Follow > TCP Stream showed me. HTTPS encrypts the data with TLS. I could still see the website name (SNI) in the Client Hello, but after that all I saw was unreadable `Application Data`.
+- **Tools and ideas:** `eth0` is Kali's internet connection (NAT) and `eth1` is the private lab network. A display filter such as `dns` or `tcp.port == 22` shows only the packets I want.
