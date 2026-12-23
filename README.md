@@ -328,3 +328,25 @@ What I learned:
 - `len()` counts every character, including spaces. A space at the end of my test password made it 13 instead of 12.
 - This checker is only a learning exercise. A password that passes three simple rules can still be weak (for example `Password1`), because real attackers use lists of common passwords.
 - I only tested it with made-up passwords, never real ones.
+
+### Tool 3: a hash tool
+File: [`project3/hashtool.py`](project3/hashtool.py). It asks for some text and prints its MD5, SHA1 and SHA256 hashes.
+
+How it works:
+- `hashlib` is Python's toolbox for hashes. `text.encode()` turns the typed text into bytes, and `.hexdigest()` shows the result as letters and numbers.
+- A hash is a fingerprint of the text: the same input always gives the same hash, a tiny change gives a completely different hash, and the hash cannot be turned back into the text. This is why websites store password hashes instead of passwords.
+
+Tests I ran with `hello`:
+
+| Hash | Length | Starts with |
+| --- | --- | --- |
+| MD5 | 32 characters | `5d41402a` |
+| SHA1 | 40 characters | `aaf4c61d` |
+| SHA256 | 64 characters | `2cf24dba` |
+
+- Running it twice with `hello` gave exactly the same hashes. Changing `hello` to `Hello` (one capital letter) changed the whole SHA256 hash.
+- MD5 and SHA1 are old and considered broken for security. SHA256 is what modern systems use, but I may still meet MD5 and SHA1 in CTFs and old systems.
+
+What went wrong while writing it:
+- Python is case-sensitive: `hashlib.MD5` failed and `hashlib.md5` worked.
+- I used the same variable name for all three hashes, so only the last one was printed. Each hash needs its own `print` line.
