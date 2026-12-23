@@ -287,3 +287,21 @@ What I saw:
 - Only two packets: Kali (192.168.56.101) sent `[SYN]` to port 2222, and Ubuntu (192.168.56.102) answered `[RST, ACK]` straight away.
 - No SYN-ACK and no handshake. `RST` means "reset: nobody is listening here". SSH printed `Connection refused`.
 - Compare with port 22, where the answer was `SYN-ACK` and the handshake finished. This is how a port scanner can tell an open port from a closed one.
+
+## Project 3: Python security tools
+
+### Tool 1: a simple port scanner
+File: [`project3/portscan.py`](project3/portscan.py). It tries to connect to ports 1 to 1024 on my own lab target (Ubuntu, 192.168.56.102) and prints whether each one is open or closed.
+
+How it works:
+- `socket.socket()` makes a socket, `settimeout(1)` stops it waiting forever, and `connect_ex((ip, port))` tries to connect.
+- `connect_ex` returns `0` when the connection succeeds, which means the target answered `SYN-ACK`. Any other number means the connection failed, for example because the target answered `RST` (a closed port, as I saw in the Wireshark stretch goal).
+- A `for port in range(1, 1025)` loop repeats this for every port, with a fresh socket each time.
+
+Result: `python3 portscan.py | grep open` shows only **port 22 (SSH)** open on UbuntuTarget. Every other port in the first 1024 is closed, so the server exposes just one service.
+
+What went wrong while writing it:
+- The message said "2222" but the code still scanned port 22, because text in `print` is only text. The fix was to use an f-string, `print(f"Port {port} is open")`, so the message always shows the real port.
+- A missing `:` after the `for` line gave `SyntaxError: expected ':'`.
+
+Only scan systems you own. This scanner is only ever pointed at my own lab network.
