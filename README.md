@@ -277,3 +277,13 @@ What I saw:
 - **DNS:** Computers talk with IP addresses, but people use names. A DNS lookup is a question to a DNS server, "what is the IP address of example.com?", and the server replies with the address. It uses UDP on port 53, with no handshake, and it is quick and small.
 - **HTTP vs HTTPS:** HTTP sends everything as plain text, so anyone watching the network can read the request and the page, as Follow > TCP Stream showed me. HTTPS encrypts the data with TLS. I could still see the website name (SNI) in the Client Hello, but after that all I saw was unreadable `Application Data`.
 - **Tools and ideas:** `eth0` is Kali's internet connection (NAT) and `eth1` is the private lab network. A display filter such as `dns` or `tcp.port == 22` shows only the packets I want.
+
+### Stretch goal: what a closed port looks like
+Capture on `eth1` (the lab network) while running `ssh -p 2222 ubuntummad@192.168.56.102`. Nothing on Ubuntu listens on port 2222, because SSH runs on port 22. Display filter: `tcp.port == 2222`.
+
+![SYN followed by RST, ACK on a closed port](images/closed-port-rst.png)
+
+What I saw:
+- Only two packets: Kali (192.168.56.101) sent `[SYN]` to port 2222, and Ubuntu (192.168.56.102) answered `[RST, ACK]` straight away.
+- No SYN-ACK and no handshake. `RST` means "reset: nobody is listening here". SSH printed `Connection refused`.
+- Compare with port 22, where the answer was `SYN-ACK` and the handshake finished. This is how a port scanner can tell an open port from a closed one.
