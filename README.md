@@ -305,3 +305,26 @@ What went wrong while writing it:
 - A missing `:` after the `for` line gave `SyntaxError: expected ':'`.
 
 Only scan systems you own. This scanner is only ever pointed at my own lab network.
+
+### Tool 2: a password-strength checker
+File: [`project3/passcheck.py`](project3/passcheck.py). It asks for a password, checks three rules and prints a score out of 3.
+
+Rules it checks:
+- **Length:** at least 8 characters (`len(password) >= 8`).
+- **Digit:** at least one number. A loop goes through the password one character at a time, and a `has_digit` switch turns on when `char.isdigit()` is true.
+- **Uppercase:** the same pattern with `char.isupper()`.
+
+Each rule that passes adds 1 to `score`, and the last line prints `Score: N out of 3`.
+
+Tests I ran:
+
+| Password | Result |
+| --- | --- |
+| `hi` | 0 out of 3 |
+| `hello1234` | 2 out of 3 (no uppercase) |
+| `Hello1234` | 3 out of 3 |
+
+What I learned:
+- `len()` counts every character, including spaces. A space at the end of my test password made it 13 instead of 12.
+- This checker is only a learning exercise. A password that passes three simple rules can still be weak (for example `Password1`), because real attackers use lists of common passwords.
+- I only tested it with made-up passwords, never real ones.
