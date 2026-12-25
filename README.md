@@ -364,3 +364,8 @@ Test: with `target` set to the SHA256 hash of `admin`, the script printed `Found
 What this shows: if a password is weak (in a common word list), a stolen hash can be reversed in seconds just by hashing guesses and comparing. A hash alone does not keep a weak password safe; the password itself has to be strong.
 
 All words and hashes here are made up for this test, not real passwords.
+
+### What I learned (Project 3), in my own words
+- **Port scanner:** It checks if a port is open or closed by calling each port using `connect_ex()`. If the port is open, Ubuntu answers with `0`. If it's closed, Ubuntu answers with `RST`, which makes `connect_ex()` return a non-zero number instead.
+- **Password checker:** It checks three separate rules on the password I type: one for the length (at least 8 characters), one for whether it contains a digit, and one for whether it contains an uppercase letter. Each rule that passes adds 1 point, so the final score is out of 3.
+- **Hash tool and cracker:** A hash is like a fingerprint of text, or a digital signature. The same input always gives the same hash, but a tiny change gives a totally different hash. You can't reverse a hash back into the original text, which is why websites store password hashes, not the passwords themselves. Then the cracker shows the danger side: if you have a stolen hash and a list of common passwords, you can hash each guess and compare it to the stolen hash. If one matches, you've found the real password. This proves that hashing alone doesn't protect a weak password.
