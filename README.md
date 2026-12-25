@@ -6,7 +6,7 @@ I am Mohammed Musa Elfadil. A Sudanese BOIT student first year. Here I am trying
 - [x] Created GitHub account and repository
 - [x] Project 1: Build the lab (Kali + Ubuntu Server)
 - [X] Project 2: Read the wire (Wireshark)
-- [ ] Project 3: Python security tools
+- [X] Project 3: Python security tools
 So fare, I will explain everything that happened step by step so, keep up with me:
 
 1. First checks on Kali
@@ -350,3 +350,17 @@ Tests I ran with `hello`:
 What went wrong while writing it:
 - Python is case-sensitive: `hashlib.MD5` failed and `hashlib.md5` worked.
 - I used the same variable name for all three hashes, so only the last one was printed. Each hash needs its own `print` line.
+
+### Stretch goal: a tiny hash cracker
+File: [`project3/crack.py`](project3/crack.py). It takes one "stolen" hash and a short list of candidate words, hashes each word with SHA256, and checks it against the target hash.
+
+How it works:
+- `words` is a list of guesses. A `for` loop hashes each one and compares it with `target` using `==`.
+- A `found` switch (same pattern as my password checker) stays `False` until a match is found, so the script can say `Not found in the word list` when nothing matches.
+- When a match is found, the word itself is printed, which is the cracked password.
+
+Test: with `target` set to the SHA256 hash of `admin`, the script printed `Found it! The password is: admin`. Changing one character of `target` made it print `Not found in the word list`.
+
+What this shows: if a password is weak (in a common word list), a stolen hash can be reversed in seconds just by hashing guesses and comparing. A hash alone does not keep a weak password safe; the password itself has to be strong.
+
+All words and hashes here are made up for this test, not real passwords.
