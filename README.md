@@ -7,6 +7,7 @@ I am Mohammed Musa Elfadil. A Sudanese BOIT student first year. Here I am trying
 - [x] Project 1: Build the lab (Kali + Ubuntu Server)
 - [X] Project 2: Read the wire (Wireshark)
 - [X] Project 3: Python security tools
+- [ ] Project 4: Harden a Linux server (in progress)
 So fare, I will explain everything that happened step by step so, keep up with me:
 
 1. First checks on Kali
@@ -369,3 +370,44 @@ All words and hashes here are made up for this test, not real passwords.
 - **Port scanner:** It checks if a port is open or closed by calling each port using `connect_ex()`. If the port is open, Ubuntu answers with `0`. If it's closed, Ubuntu answers with `RST`, which makes `connect_ex()` return a non-zero number instead.
 - **Password checker:** It checks three separate rules on the password I type: one for the length (at least 8 characters), one for whether it contains a digit, and one for whether it contains an uppercase letter. Each rule that passes adds 1 point, so the final score is out of 3.
 - **Hash tool and cracker:** A hash is like a fingerprint of text, or a digital signature. The same input always gives the same hash, but a tiny change gives a totally different hash. You can't reverse a hash back into the original text, which is why websites store password hashes, not the passwords themselves. Then the cracker shows the danger side: if you have a stolen hash and a list of common passwords, you can hash each guess and compare it to the stolen hash. If one matches, you've found the real password. This proves that hashing alone doesn't protect a weak password.
+
+## Project 4: Harden a Linux server (in progress)
+
+Date: started 2026-12-25
+
+### Goal
+Make UbuntuTarget harder to break into, and test every protection instead of trusting that it works. My step-by-step notes are in [`project4/notes.md`](project4/notes.md).
+
+### What I did
+
+| Step | Protection | How I tested it |
+| --- | --- | --- |
+| 1. Firewall | `ufw` allows only port 22 (SSH) | My own `portscan.py` from Project 3 found only port 22 open |
+| 2. SSH keys | Login with a key only, passwords turned off | Key login worked, password login was refused |
+| 3. Least privilege | `ubuntummad` left the `sudo` group and may run only a list of commands | `sudo ufw status` worked, `sudo cat /etc/shadow` was refused |
+| 4. fail2ban | 5 failed logins in 10 minutes give a 10 minute ban | I attacked the server from Kali and got banned |
+
+I also installed all 28 waiting updates (13 of them security updates) and restarted into the new kernel, 7.0.0-56.
+
+### Testing fail2ban: attacking my own server
+From Kali I ran `ssh fakeuser@192.168.56.102`, a user that does not exist. Tries 1 to 5 were refused with `Permission denied`. On try 6 the answer changed to `Connection refused`, because Kali was now banned.
+
+![Five refused logins, then connection refused](images/fail2ban-attack.png)
+
+On Ubuntu, fail2ban counted 5 failures and put Kali (192.168.56.101) on the ban list.
+
+![fail2ban status with Kali in the banned IP list](images/fail2ban-banned.png)
+
+### What went wrong
+- **I locked myself out of fixing sudo.** My rule said `/user/sbin/visudo` instead of `/usr/sbin/visudo`. That entry was my safety net, so the typo blocked its own repair. I opened GRUB with Esc, chose root in the recovery menu, made the disk writable with `mount -o remount,rw /`, and removed the extra `e` with `visudo`.
+- **Password login stayed on after I turned it off.** `/etc/ssh/sshd_config.d/50-cloud-init.conf` overrides the main SSH file, so I had to change both.
+- **My own SSH window froze during the fail2ban test.** I used the VirtualBox window to look at the ban and remove it.
+- **Both VMs got stuck after a break.** I had put the laptop to sleep while they were running. Now I shut them down first or keep the laptop awake.
+
+### What I learned (Project 4), in my own words
+- **fail2ban blocks an address, not a person:** My own SSH window froze too, because fail2ban blocked Kali's IP address, not only `fakeuser`.
+- **`parsed OK` is not enough:** `visudo` did not warn me, because it only checks how the rule is written. It doesn't check whether the file really exists. After I write a path in a rule, I check it with `ls` or `command -v`.
+
+### Still to do
+- [ ] Tighten the sudo list. `apt`, `nano` and `visudo` can still be used to get full root, and so can the `lxd` group.
+- [ ] Stretch goal: capture the ban in Wireshark and compare it with the closed port from Project 2.
