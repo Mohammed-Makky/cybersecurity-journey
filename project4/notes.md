@@ -27,4 +27,15 @@
 - visudo did not warn me, because it only checks how rule is written, but it doesn't check whether the file really exists
 - How I fixed it: I opened GRUB with Esc, chose root in the recovery menu, made the disk writable, and deleted the "e" using visudo
 - lesson: "parsed OK" does not mean the path is real. After I write a path in a rule, I check it with ls or command -v
- 
+
+## Step 5: Two accounts
+
+I made a new account, labadmin, because if someone steals my SSH key, they only get access to my limited ubuntummad account, and they cannot install programs or change the SSH settings
+ubuntummad can now only do a few exact commands
+
+## Stretch goal: the ban in Wireshark
+
+When Kali was banned, Ubuntu replied with ICMP port unreachable
+This is different from the closed port 2222 because on 2222 nothing was listening, so Ubuntu answered RST, ACK. On 22 SSH was listening, but fail2ban's firewall rule blocked Kali
+
+![fail2ban refusing Kali with ICMP](../images/fail2ban-icmp.png) 
