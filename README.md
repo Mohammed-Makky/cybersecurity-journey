@@ -7,7 +7,7 @@ I am Mohammed Musa Elfadil. A Sudanese BOIT student first year. Here I am trying
 - [x] Project 1: Build the lab (Kali + Ubuntu Server)
 - [X] Project 2: Read the wire (Wireshark)
 - [X] Project 3: Python security tools
-- [ ] Project 4: Harden a Linux server (in progress)
+- [X] Project 4: Harden a Linux server
 So fare, I will explain everything that happened step by step so, keep up with me:
 
 1. First checks on Kali
@@ -371,7 +371,7 @@ All words and hashes here are made up for this test, not real passwords.
 - **Password checker:** It checks three separate rules on the password I type: one for the length (at least 8 characters), one for whether it contains a digit, and one for whether it contains an uppercase letter. Each rule that passes adds 1 point, so the final score is out of 3.
 - **Hash tool and cracker:** A hash is like a fingerprint of text, or a digital signature. The same input always gives the same hash, but a tiny change gives a totally different hash. You can't reverse a hash back into the original text, which is why websites store password hashes, not the passwords themselves. Then the cracker shows the danger side: if you have a stolen hash and a list of common passwords, you can hash each guess and compare it to the stolen hash. If one matches, you've found the real password. This proves that hashing alone doesn't protect a weak password.
 
-## Project 4: Harden a Linux server (in progress)
+## Project 4: Harden a Linux server
 
 Date: started 2026-12-25
 
@@ -408,6 +408,8 @@ On Ubuntu, fail2ban counted 5 failures and put Kali (192.168.56.101) on the ban 
 - **fail2ban blocks an address, not a person:** My own SSH window froze too, because fail2ban blocked Kali's IP address, not only `fakeuser`.
 - **`parsed OK` is not enough:** `visudo` did not warn me, because it only checks how the rule is written. It doesn't check whether the file really exists. After I write a path in a rule, I check it with `ls` or `command -v`.
 
-### Still to do
-- [ ] Tighten the sudo list. `apt`, `nano` and `visudo` can still be used to get full root, and so can the `lxd` group.
-- [ ] Stretch goal: capture the ban in Wireshark and compare it with the closed port from Project 2.
+### Two accounts and the Wireshark test
+- **Two accounts:** I made labadmin because if someone steals my SSH key, they only get access to my limited ubuntummad account, and they cannot install programs or change the SSH settings and I can still manage the server from labadmin.
+- **How the ban looks:** When Kali was banned, Ubuntu answered with ICMP Port unreachable, because fail2ban added a firewall against Kali so its blocks an attacker while i'm away.
+
+![fail2ban refusing Kali with ICMP](images/fail2ban-icmp.png)
