@@ -274,7 +274,7 @@ What I saw:
 
 ### What I learned (Project 2)
 - **Ping:** `ping` sends a small "are you there?" message (an ICMP echo request) to another machine, and the machine answers with an echo reply. In Wireshark I saw 4 requests and 4 replies between Kali and Ubuntu. The replies came back in about 3 ms, so the lab network is fast and the target is alive.
-- **TCP handshake:** Before two computers exchange data over TCP, they agree to talk in 3 steps. Kali sends `SYN` ("can we talk?"), Ubuntu answers `SYN-ACK` ("yes, I'm ready"), and Kali sends `ACK` ("great, let's go"). The sequence and acknowledgement numbers go up by 1 at each step, which is how both sides keep track of the data. This makes sure both sides are ready and nothing gets lost.
+- **TCP handshake:** Before two computers exchange data over TCP, they agree to talk in 3 steps. Kali sends `SYN` ("can we talk?"), Ubuntu answers `SYN-ACK` ("yes, I'm ready"), and Kali sends `ACK` ("great, let's go"). At the start, SYN counts as 1. After that, the number goes up by how many bytes I sent, which is how both sides keep track of the data. This makes sure both sides are ready and nothing gets lost.
 - **DNS:** Computers talk with IP addresses, but people use names. A DNS lookup is a question to a DNS server, "what is the IP address of example.com?", and the server replies with the address. It uses UDP on port 53, with no handshake, and it is quick and small.
 - **HTTP vs HTTPS:** HTTP sends everything as plain text, so anyone watching the network can read the request and the page, as Follow > TCP Stream showed me. HTTPS encrypts the data with TLS. I could still see the website name (SNI) in the Client Hello, but after that all I saw was unreadable `Application Data`.
 - **Tools and ideas:** `eth0` is Kali's internet connection (NAT) and `eth1` is the private lab network. A display filter such as `dns` or `tcp.port == 22` shows only the packets I want.
@@ -346,7 +346,7 @@ Tests I ran with `hello`:
 | SHA256 | 64 characters | `2cf24dba` |
 
 - Running it twice with `hello` gave exactly the same hashes. Changing `hello` to `Hello` (one capital letter) changed the whole SHA256 hash.
-- MD5 and SHA1 are old and considered broken for security. SHA256 is what modern systems use, but I may still meet MD5 and SHA1 in CTFs and old systems.
+- MD5 and SHA1 are old and considered broken for security. SHA256 is bad for storing passwords because it is very fast, so an attacker with a stolen hash can try billions of guesses quickly. It is better to use bcrypt or Argon2.
 
 What went wrong while writing it:
 - Python is case-sensitive: `hashlib.MD5` failed and `hashlib.md5` worked.
@@ -369,7 +369,7 @@ All words and hashes here are made up for this test, not real passwords.
 ### What I learned (Project 3), in my own words
 - **Port scanner:** It checks if a port is open or closed by calling each port using `connect_ex()`. If the port is open, Ubuntu answers with `0`. If it's closed, Ubuntu answers with `RST`, which makes `connect_ex()` return a non-zero number instead.
 - **Password checker:** It checks three separate rules on the password I type: one for the length (at least 8 characters), one for whether it contains a digit, and one for whether it contains an uppercase letter. Each rule that passes adds 1 point, so the final score is out of 3.
-- **Hash tool and cracker:** A hash is like a fingerprint of text, or a digital signature. The same input always gives the same hash, but a tiny change gives a totally different hash. You can't reverse a hash back into the original text, which is why websites store password hashes, not the passwords themselves. Then the cracker shows the danger side: if you have a stolen hash and a list of common passwords, you can hash each guess and compare it to the stolen hash. If one matches, you've found the real password. This proves that hashing alone doesn't protect a weak password.
+- **Hash tool and cracker:** A hash is like a fingerprint of text. The same input always gives the same hash, but a tiny change gives a totally different hash. You can't reverse a hash back into the original text, which is why websites store password hashes, not the passwords themselves. Then the cracker shows the danger side: if you have a stolen hash and a list of common passwords, you can hash each guess and compare it to the stolen hash. If one matches, you've found the real password. This proves that hashing alone doesn't protect a weak password.
 
 ## Project 4: Harden a Linux server
 
